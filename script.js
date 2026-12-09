@@ -2,33 +2,46 @@ const container = document.querySelector(".container");
 const myLibrary = [];
 
 /* ************************************************************************** */
-/*                              Book CONSTRUCTOR                              */
+/*                                 BOOK CLASS                                 */
 /* ************************************************************************** */
-function Book(title, author, pageCount, isRead) {
-	if (!new.target) {
-		throw Error("You must use the 'new' operator to call the constructor");
-	}
+class Book {
+	/* ********************************* FIELDS ********************************* */
+	#title; // String
+	#author; // String
+	#pageCount; // Number
+	#isRead; // String
+	#id = crypto.randomUUID(); // Unique UUID
 
-	/* ******************************* PROPERTIES ******************************* */
-	this.title = title; // String
-	this.author = author; // String
-	this.pageCount = pageCount; // Number
-	this.isRead = isRead; // String
-	this.id = crypto.randomUUID(); // Unique UUID
+	/* ******************************* CONSTRUCTOR ****************************** */
+	constructor(title, author, pageCount, isRead) {
+		if (!new.target) {
+			throw Error("You must use the 'new' operator to call the constructor");
+		}
+
+		this.#title = title;
+		this.#author = author;
+		this.#pageCount = pageCount;
+		this.#isRead = isRead;
+	}
 
 	/* ********************************* METHODS ******************************** */
-	this.info = function () {
-		return (`${this.title} by ${this.author}, ${this.pageCount} pages, ${this.isRead}.`);
+	info() {
+		return (`${this.#title} by ${this.#author}, ${this.#pageCount} pages, ${this.#isRead}.`);
 	}
 
-	this.update = function () {
-		const value = prompt(`Update book ${this.title} read status:`);
+	update() {
+		const value = prompt(`Update book ${this.#title} read status:`);
 		if (!value) {
 			return;
 		}
-		
-		this.isRead = value;
+		this.#isRead = value;
 	}
+
+	getId() { return (this.#id); };
+	getTitle() { return (this.#title); };
+	getAuthor() { return (this.#author); };
+	getPageCount() { return (this.#pageCount); };
+	getIsRead() { return (this.#isRead); };
 }
 
 function addBookToLibrary(title, author, pageCount, isRead) {
@@ -42,30 +55,41 @@ function addBookToLibrary(title, author, pageCount, isRead) {
 const bookForm = document.getElementById("bookForm");
 const bookFormButton = document.getElementById("bookFormButton");
 
-function createLabel(text, id) {
-	const label = document.createElement("label");
-	label.textContent = text;
-	label.htmlFor = id;
-	label.className = "formItem";
-	return (label);
-}
+class ElementCreator {
+	static createLabel(text, id) {
+		const label = document.createElement("label");
+		label.textContent = text;
+		label.htmlFor = id;
+		label.className = "formItem";
+		return (label);
+	}
 
-function createInput(id, type) {
-	const input = document.createElement("input");
-	input.name = id;
-	input.id = id;
-	input.type = type;
-	input.required = true;
-	input.className = "formItem";
-	return (input);
-}
+	static createInput(id, type) {
+		const input = document.createElement("input");
+		input.name = id;
+		input.id = id;
+		input.type = type;
+		input.required = true;
+		input.className = "formItem";
+		return (input);
+	}
 
-function createButton(text, type) {
-	const button = document.createElement("button");
-	button.textContent = text;
-	button.type = type;
-	button.className = "formItem";
-	return (button);
+	static createButton(text, type) {
+		const button = document.createElement("button");
+		button.textContent = text;
+		button.type = type;
+		button.className = "formItem";
+		return (button);
+	}
+
+	static createBookButton(text, eventListener) {
+		const newButton = document.createElement("button");
+		newButton.textContent = text;
+		newButton.type = "button";
+		newButton.classList = "bookButton";
+		newButton.addEventListener("click", eventListener);
+		return (newButton);
+	}
 }
 
 function createForm() {
@@ -75,21 +99,21 @@ function createForm() {
 	newForm.method = "POST";
 
 	/* ********************************** TITLE ********************************* */
-	newForm.appendChild(createLabel("Book title:", "title"));
-	newForm.appendChild(createInput("title", "text"))
+	newForm.appendChild(ElementCreator.createLabel("Book title:", "title"));
+	newForm.appendChild(ElementCreator.createInput("title", "text"));
 
 	/* ********************************* AUTHOR ********************************* */
-	newForm.appendChild(createLabel("Book author:", "author"));
-	newForm.appendChild(createInput("author", "text"));
+	newForm.appendChild(ElementCreator.createLabel("Book author:", "author"));
+	newForm.appendChild(ElementCreator.createInput("author", "text"));
 
 	/* ******************************* PAGE COUNT ******************************* */
-	newForm.appendChild(createLabel("Book page count:", "pageCount"));
-	newForm.appendChild(createInput("pageCount", "tel"));
+	newForm.appendChild(ElementCreator.createLabel("Book page count:", "pageCount"));
+	newForm.appendChild(ElementCreator.createInput("pageCount", "tel"));
 
 	/* ********************************* IS READ ******************************** */
-	newForm.appendChild(createLabel("Book read status:", "isRead"));
-	newForm.appendChild(createInput("isRead", "text"));
-	newForm.appendChild(createButton("Submit", "submit"));
+	newForm.appendChild(ElementCreator.createLabel("Book read status:", "isRead"));
+	newForm.appendChild(ElementCreator.createInput("isRead", "text"));
+	newForm.appendChild(ElementCreator.createButton("Submit", "submit"));
 
 	/* ************************** SUBMIT EVENT LISTENER ************************* */
 	newForm.addEventListener("submit", (e) => {
@@ -112,30 +136,21 @@ bookFormButton.addEventListener("click", () => {
 });
 
 /* ************************************************************************** */
-/*                                    TESTS                                   */
+/*                                   DISPLAY                                  */
 /* ************************************************************************** */
-function createBookButton(text, eventListener) {
-	const newButton = document.createElement("button");
-	newButton.type = "button";
-	newButton.classList = "bookButton";
-	newButton.textContent = text;
-	newButton.addEventListener("click", eventListener);
-	return (newButton);
-}
-
 function displayLibrary() {
 	container.innerHTML = "";
 	for (const book of myLibrary) {
 		const newDiv = document.createElement("div");
 		newDiv.className = "bookCard";
 		newDiv.textContent = book.info();
-		newDiv.textContent += ` ID : ${book.id}`;
-		newDiv.dataset.id = book.id;
+		newDiv.textContent += ` ID : ${book.getId()}`;
+		newDiv.dataset.id = book.getId();
 
 		/* ****************************** UPDATE BUTTON ***************************** */
-		const updateButton = createBookButton("Update read status", () => {
+		const updateButton = ElementCreator.createBookButton("Update read status", () => {
 			for (const book of myLibrary) {
-				if (newDiv.dataset.id === book.id) {
+				if (newDiv.dataset.id === book.getId()) {
 					book.update();
 					displayLibrary();
 					return;
@@ -145,9 +160,9 @@ function displayLibrary() {
 		newDiv.appendChild(updateButton);
 
 		/* ****************************** DELETE BUTTON ***************************** */
-		const deleteButton = createBookButton("Delete", () => {
+		const deleteButton = ElementCreator.createBookButton("Delete", () => {
 			for (const book of myLibrary) {
-				if (newDiv.dataset.id === book.id) {
+				if (newDiv.dataset.id === book.getId()) {
 					myLibrary.pop(book);
 					container.removeChild(newDiv);
 					return;
@@ -160,6 +175,9 @@ function displayLibrary() {
 	}
 }
 
+/* ************************************************************************** */
+/*                                    TESTS                                   */
+/* ************************************************************************** */
 addBookToLibrary("ouaftitle", "ouafauthor", 123, "has not been read yet");
 addBookToLibrary("oueftitle", "ouefauthor", 456, "has been finished");
 addBookToLibrary("ouiftitle", "ouifauthor", 789, "currently reading");
